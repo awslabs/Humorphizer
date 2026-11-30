@@ -1,1 +1,15 @@
+Humorphizer
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+This product includes the Tesseract English language data file
+(skills/humorphizer/scripts/vendor/tesseract/lang/eng.traineddata.gz),
+from the tessdata_fast corpus of the Tesseract OCR project, licensed under
+the Apache License, Version 2.0. See the NOTICE.md in that folder.
+
+This product includes text adapted from the Humorphism pattern library
+(https://humorphism.com), Copyright Amazon Web Services, Inc. or its
+affiliates, licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/. The text was condensed and
+reworded for use as agent instructions, and appears in
+skills/humorphizer/SKILL.md and skills/humorphizer/references/

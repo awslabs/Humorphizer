@@ -1,0 +1,5 @@
+/build
+/node_modules/
+/package-lock.json
+skills/humorphizer/scripts/node_modules/
+.humorphizer/

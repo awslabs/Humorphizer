@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<!-- Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>humorphizer — critique results</title>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #12161c;
+    --border: #1e242c;
+    --fg: #e8eaed;
+    --dim: #8b929c;
+    --dimmer: #5c636d;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .mono {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(10, 13, 18, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand .glyph { color: var(--green); font-size: 16px; letter-spacing: -0.05em; }
+  .brand .title { font-size: 15px; }
+  .brand .sub { color: var(--dim); font-weight: 400; font-size: 13px; margin-left: 4px; }
+  .brand .ver { color: var(--dimmer); font-weight: 400; font-size: 12px; margin-left: 8px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    padding: 7px 14px;
+  }
+  .btn-ghost:hover { color: var(--fg); border-color: #2a323d; }
+  .btn-primary {
+    background: var(--green);
+    border: none;
+    color: #06170b;
+    font-weight: 600;
+    padding: 8px 16px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: #1a2029;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .btn-secondary:hover { background: #212836; border-color: #2a323d; }
+  .btn-secondary.subtle {
+    background: transparent;
+    color: var(--dim);
+  }
+  .btn-secondary.subtle:hover { color: var(--dim); background: #171c24; }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 28px 56px;
+  }
+
+  .score-card {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 24px 26px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+  .score-card.low { border-left-color: var(--red); }
+  .score-num { font-size: 44px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .score-num .of10 { font-size: 18px; font-weight: 500; color: var(--dim); margin-left: 2px; }
+  .score-label { font-size: 11px; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; margin-top: 4px; }
+  .score-verdict { font-size: 14.5px; color: #cfd3d8; }
+  .score-verdict .paren { color: var(--dim); }
+  .score-verdict .weighed { color: var(--fg); font-weight: 600; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 20px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .artifact-row {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .artifact-row:last-child { border-bottom: none; }
+  .artifact-row-top {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .file-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  .file-badge.md { background: rgba(59, 130, 246, 0.15); color: #7db4f7; }
+  .file-badge.pdf { background: rgba(239, 68, 68, 0.15); color: #f28787; }
+  .artifact-path {
+    font-size: 12.5px;
+    color: var(--dim);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+  .artifact-path .fname { color: var(--fg); }
+  .artifact-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dim-row {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 14px;
+  }
+  .dim-row:last-child { border-bottom: none; }
+  .dim-idx { color: var(--dimmer); font-size: 13px; padding-top: 1px; min-width: 14px; }
+  .dim-body { flex: 1; }
+  .dim-name { font-weight: 700; margin-bottom: 3px; }
+  .dim-name.strong { color: var(--green); }
+  .dim-name.weak { color: var(--red); }
+  .dim-text { color: #cfd3d8; font-size: 13.5px; }
+  .dim-text .ts { color: var(--dim); }
+
+  .footer-note {
+    text-align: center;
+    color: var(--dimmer);
+    font-size: 12px;
+    margin-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: #1a2029;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="glyph">▚▙▚</span>
+      <span class="title">humorphizer</span>
+      <span class="sub">critique results</span>
+      <span class="ver mono" id="ver-tag"></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" id="rerun-btn" disabled title="Not wired in this template">Re-run critique</button>
+      <button class="btn-primary" id="export-pdf-btn">Export Critique PDF</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="score-card" id="score-card">
+      <div>
+        <div class="score-num"><span id="score-value">—</span><span class="of10">/10</span></div>
+        <div class="score-label">Humorphism Score</div>
+      </div>
+      <div class="score-verdict" id="verdict-text"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Artifacts from this run</div>
+      <div id="artifact-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Dimension walkthrough</div>
+      <div id="dimension-list"></div>
+    </div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Data contract: the server that serves this file injects a JSON blob
+    // as window.__HZ_CRITIQUE_DATA__ before this script runs (via a
+    // <script> tag it prepends, or by string-templating this file). If
+    // that global is absent (e.g. this file opened directly for visual
+    // review), fall back to representative sample data so the page still
+    // renders something legible.
+    //
+    // Shape:
+    // {
+    //   score: number,
+    //   verdictHtml: string (safe HTML fragment, may include <span class="paren">/<span class="weighed">),
+    //   artifacts: [{ kind: "md"|"pdf", path: string (absolute), dirLabel: string, fileLabel: string }],
+    //   dimensions: [{ name: string, tone: "strong"|"weak"|"neutral", textHtml: string }],
+    //   targetProjectDir: string (absolute path all artifact actions are validated against),
+    //   version: string
+    // }
+    // ------------------------------------------------------------------
+    const DATA = window.__HZ_CRITIQUE_DATA__ || {
+      score: 5,
+      verdictHtml: 'This strikes me as an experience conceptualized teammate-first for the chat surface but tool-first for the review flow underneath <span class="paren">(judging from your live walkthrough plus source; a revision path was never exercised)</span>. <span class="weighed">What weighed most:</span> the reviewer has no way to point at what\'s wrong without typing a description of it first.',
+      artifacts: [
+        { kind: 'md', path: '.humorphizer/critique/2026-09-14T17-42-03Z__review-panel.md', dirLabel: '.humorphizer/critique/', fileLabel: '2026-09-14T17-42-03Z__review-panel.md' },
+        { kind: 'pdf', path: '.humorphizer/critique/2026-09-14T17-42-03Z__review-panel.pdf', dirLabel: '.humorphizer/critique/', fileLabel: '2026-09-14T17-42-03Z__review-panel.pdf' }
+      ],
+      dimensions: [
+        { name: 'Invested', tone: 'strong', textHtml: 'Ties work to a real reviewer goal. The panel opens already scoped to "close this candidate\'s loop" <span class="ts">(01:04)</span>.' },
+        { name: 'Aware', tone: 'weak', textHtml: 'Reads urgency well, but the correction channel is narrow. Three moments <span class="ts">(02:41, 04:18, 05:53)</span> show typed descriptions instead of pointing.' },
+        { name: 'Discerning', tone: 'weak', textHtml: 'Takes a real stance, but confirming it is a click <span class="ts">(03:12)</span> — no lighter channel.' },
+        { name: 'Proactive', tone: 'strong', textHtml: 'Notices the stale chart before you do <span class="ts">(01:47)</span>.' }
+      ],
+      targetProjectDir: '',
+      version: ''
+    };
+
+    document.getElementById('ver-tag').textContent = DATA.version || '';
+    document.getElementById('score-value').textContent = DATA.score;
+    document.getElementById('verdict-text').innerHTML = DATA.verdictHtml || '';
+    if (typeof DATA.score === 'number' && DATA.score <= 4) {
+      document.getElementById('score-card').classList.add('low');
+    }
+
+    function fileBadge(kind) {
+      return kind === 'pdf' ? 'PDF' : 'MD';
+    }
+
+    function renderArtifacts() {
+      const list = document.getElementById('artifact-list');
+      list.innerHTML = '';
+      (DATA.artifacts || []).forEach((a, i) => {
+        const row = document.createElement('div');
+        row.className = 'artifact-row';
+        row.innerHTML = `
+          <div class="artifact-row-top">
+            <span class="file-badge ${a.kind}">${fileBadge(a.kind)}</span>
+            <span class="artifact-path mono">${a.dirLabel}<span class="fname">${a.fileLabel}</span></span>
+          </div>
+          <div class="artifact-actions">
+            <button class="btn-secondary" data-action="open" data-idx="${i}">Open in Preview</button>
+            <button class="btn-secondary" data-action="copy" data-idx="${i}">Copy path</button>
+            <button class="btn-secondary subtle" data-action="reveal" data-idx="${i}">Reveal in Finder</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderDimensions() {
+      const list = document.getElementById('dimension-list');
+      list.innerHTML = '';
+      (DATA.dimensions || []).forEach((d, i) => {
+        const row = document.createElement('div');
+        row.className = 'dim-row';
+        row.innerHTML = `
+          <div class="dim-idx mono">${i + 1}</div>
+          <div class="dim-body">
+            <div class="dim-name ${d.tone === 'neutral' ? '' : d.tone}">${d.name}</div>
+            <div class="dim-text">${d.textHtml}</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('footer-note').textContent =
+      'Full critique saved to ' + (DATA.artifacts && DATA.artifacts[0] ? DATA.artifacts[0].dirLabel : '.humorphizer/critique/') +
+      ' — this window opened automatically after the run completed.';
+
+    renderArtifacts();
+    renderDimensions();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._hideTimer);
+      t._hideTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HZ-Token': window.__HZ_TOKEN__ || '' },
+        body: JSON.stringify(body)
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok) throw new Error(data.error || ('request failed: ' + res.status));
+      return data;
+    }
+
+    document.getElementById('artifact-list').addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('button[data-action]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const artifact = (DATA.artifacts || [])[idx];
+      if (!artifact) return;
+      const action = btn.dataset.action;
+      try {
+        if (action === 'open') {
+          await postJson('/api/open', { path: artifact.path });
+          showToast('Opened ' + artifact.fileLabel);
+        } else if (action === 'reveal') {
+          await postJson('/api/reveal', { path: artifact.path });
+          showToast('Revealed in Finder');
+        } else if (action === 'copy') {
+          await navigator.clipboard.writeText(artifact.path);
+          showToast('Path copied');
+        }
+      } catch (err) {
+        showToast('Failed: ' + (err.message || 'unknown error'));
+      }
+    });
+
+    document.getElementById('export-pdf-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('export-pdf-btn');
+      const pdfArtifact = (DATA.artifacts || []).find(a => a.kind === 'pdf');
+      btn.disabled = true;
+      const original = btn.textContent;
+      btn.textContent = 'Opening…';
+      try {
+        if (pdfArtifact) {
+          // The PDF is generated up front, before this window ever opens
+          // (critique-results-window.mjs), so it always exists by the time
+          // a user can click this button. Just open it.
+          await postJson('/api/open', { path: pdfArtifact.path });
+          showToast('Opened PDF');
+        } else {
+          showToast('No PDF available for this critique');
+        }
+      } catch (err) {
+        showToast('Failed to open: ' + (err.message || 'unknown error'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    });
+  </script>
+</body>
+</html>
