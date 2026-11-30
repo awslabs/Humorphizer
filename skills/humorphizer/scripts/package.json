@@ -1,0 +1,14 @@
+{
+  "name": "humorphizer-scripts",
+  "version": "0.0.3",
+  "private": true,
+  "type": "module",
+  "description": "Runtime Node dependencies for the Humorphizer skill's helper scripts (Playwright for walkthrough capture). Located inside skills/humorphizer/scripts/ so the manifest travels with the skill folder, since some installers copy only skills/ and not package-root files. Doctor installs from package-lock.json with `npm ci`. Not a public entry point.",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.65.1",
+    "tesseract.js": "5.0.3"
+  }
+}

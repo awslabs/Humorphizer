@@ -1,0 +1,100 @@
+Third-party components used by Humorphizer
+
+Humorphizer itself is licensed under the Apache License, Version 2.0 (see
+LICENSE and NOTICE). The components below are not part of Humorphizer. Each
+is governed by its own license.
+
+A. Bundled in this repository
+
+1. Tesseract English language data (eng.traineddata.gz)
+   Kind: machine learning model (OCR language data)
+   Source: the tessdata_fast corpus of the Tesseract OCR project
+   License: Apache License, Version 2.0
+   Location: skills/humorphizer/scripts/vendor/tesseract/lang/
+   See the NOTICE.md in that folder.
+
+B. Not bundled. Installed or downloaded on the user's machine
+
+2. npm packages, installed by `/humorphizer doctor --install` from the
+   user's own npm registry, at the exact versions in
+   skills/humorphizer/scripts/package-lock.json:
+   - playwright (Apache License, Version 2.0)
+   - tesseract.js (Apache License, Version 2.0)
+
+3. Chromium, downloaded through Playwright (Chromium project licenses)
+
+4. Located or installed on the user's machine:
+   - ffmpeg (LGPL or GPL, depending on the build)
+   - whisper.cpp command-line tool (MIT License)
+   - imageio-ffmpeg, an optional Linux route to an ffmpeg binary
+     (BSD-2-Clause for the package; the bundled ffmpeg has its own license)
+
+5. ggml-base.en.bin
+   Kind: machine learning model (speech-to-text)
+   A whisper.cpp model file converted from the OpenAI Whisper base.en
+   weights (MIT License). Downloaded on first use of transcription from the
+   whisper.cpp model repository on Hugging Face and checked against a pinned
+   SHA-256.
+
+Check each component's own license text before redistributing it.
+
+
+Provenance
+
+Where each component comes from, the exact version or revision Humorphizer
+uses, and how its integrity is checked.
+
+1. Tesseract English language data (bundled)
+   Source:   https://github.com/tesseract-ocr/tessdata_fast (eng.traineddata)
+   Revision: 923915d4ced2a7235221788285785a29c4a42d4a (2017-09-14)
+   License:  Apache-2.0
+   Arrives:  bundled, gzip-compressed, unmodified
+   Hashes:   decompressed file matches upstream git blob SHA-1
+             bbef4675053b5b468cdb477053e28b1c698ba08e (4,113,088 bytes);
+             shipped eng.traineddata.gz SHA-256
+             537bd938b3aef591a1f86e3af201d9c25cb60159064ed92cb14010f7325c92df
+
+2. ggml-base.en.bin (downloaded)
+   Source:   https://huggingface.co/ggerganov/whisper.cpp
+   Revision: 80da2d8bfee42b0e836fc3a9890373e5defc00a6 (2023-03-22)
+   License:  MIT (OpenAI Whisper weights, GGML conversion by whisper.cpp)
+   Arrives:  downloaded on first transcription to
+             ~/.cache/whisper-cpp/ggml-base.en.bin
+   Hashes:   SHA-256 a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002,
+             pinned in skills/humorphizer/scripts/walkthrough.mjs and checked
+             on download and on every use
+   Optional HUMORPHIZER_WHISPER_MODEL files, same source and checks:
+     ggml-tiny.en.bin   921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f
+     ggml-small.en.bin  c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d
+
+3. npm packages (installed)
+   Source:   https://www.npmjs.com (or the user's configured npm registry)
+   Arrives:  `npm ci` from skills/humorphizer/scripts/package-lock.json,
+             which pins every package and its sha512 integrity hash
+   - playwright 1.65.1 (2026-11-13), Apache-2.0
+     https://github.com/microsoft/playwright
+   - tesseract.js 5.0.3 (2023-10-30), Apache-2.0
+     https://github.com/naptha/tesseract.js
+   - tesseract.js-core 5.1.1 (2024-08-24), Apache-2.0
+     https://github.com/naptha/tesseract.js-core
+   The other packages in the lockfile are their dependencies.
+
+4. Chromium (downloaded)
+   Source:   Playwright's browser download, Chrome for Testing
+   Version:  159.0.8154.6 (Playwright 1.65.1 browser revision 1255)
+   License:  Chromium project licenses
+   Arrives:  `npx playwright install chromium`, run by doctor --install
+
+5. ffmpeg and whisper.cpp (installed by the user)
+   Source:   https://ffmpeg.org and https://github.com/ggml-org/whisper.cpp,
+             through Homebrew on macOS (`brew install ffmpeg whisper-cpp`) or
+             the user's own package manager or build on Linux
+   Version:  whatever the user's package manager provides; not pinned
+   License:  ffmpeg LGPL-2.1-or-later, GPL-2.0-or-later or GPL-3.0-or-later,
+             depending on the build; whisper.cpp MIT
+
+6. imageio-ffmpeg (optional, installed by the user)
+   Source:   https://pypi.org/project/imageio-ffmpeg/
+   Version:  0.8.1, as given in skills/humorphizer/SKILL.md
+   License:  BSD-2-Clause (package); the bundled ffmpeg has its own license
+   Arrives:  `pip install --user imageio-ffmpeg==0.8.1`
